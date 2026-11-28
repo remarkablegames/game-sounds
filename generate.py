@@ -65,6 +65,12 @@ SOUNDS: tuple[tuple[str, str], ...] = (
     ("heal", "01"),
     ("enemy_alert", "01"),
     ("splash", "01"),
+    ("type", "01"),
+    ("type", "02"),
+    ("type", "03"),
+    ("dialogue", "01"),
+    ("dialogue", "02"),
+    ("dialogue", "03"),
 )
 
 # ---------------------------------------------------------------------------
@@ -953,6 +959,173 @@ def make_ui(style: str, rng: random.Random, kind: str) -> list[float]:
     return lowpass(mix(air, scale(knock, 0.4)), 10_000)
 
 
+def make_type(style: str, rng: random.Random, variant: str) -> list[float]:
+    """Short, light keyboard tick with a typewriter-like click."""
+    number = int(variant)
+    detune = rng.uniform(0.97, 1.03)
+
+    if style == "retro":
+        duration = 0.04 + 0.003 * number
+        tick = tone(
+            duration,
+            (1900 + 240 * number) * detune,
+            (1200 + 160 * number) * detune,
+            "square",
+            duty=0.25,
+            attack=0.0005,
+            tau=0.008,
+        )
+        click = highpass(noise(0.012, rng, 0.0003, 0.003), 3500)
+        body = tone(0.018, 520, 340, "square", duty=0.5, attack=0.0005, tau=0.004)
+        return bitcrush(
+            mix(tick, scale(click, 0.35), scale(body, 0.15)), bits=6, hold=2
+        )
+
+    if style == "modern":
+        tick = tone(
+            0.03,
+            (2300 + 260 * number) * detune,
+            (1500 + 180 * number) * detune,
+            "triangle",
+            attack=0.0005,
+            tau=0.006,
+        )
+        click = highpass(noise(0.022, rng, 0.0003, 0.004), 3000)
+        ring = tone(
+            0.02,
+            (3200 + 240 * number) * detune,
+            3000,
+            "sine",
+            attack=0.0005,
+            tau=0.004,
+        )
+        body = tone(0.02, 720, 460, "triangle", attack=0.0005, tau=0.004)
+        return lowpass(
+            softclip(
+                mix(
+                    scale(tick, 0.7),
+                    scale(click, 0.5),
+                    scale(ring, 0.15),
+                    scale(body, 0.16),
+                ),
+                1.1,
+            ),
+            12_000,
+        )
+
+    if style == "soft":
+        tick = bandpass(noise(0.03, rng, 0.0005, 0.006), 1600, 6000)
+        body = tone(0.024, 620, 410, "sine", attack=0.0008, tau=0.005)
+        return lowpass(mix(scale(tick, 0.6), scale(body, 0.15)), 6000)
+
+    click = resonant_bandpass(
+        noise(0.03, rng, 0.0003, 0.005), (2900 + 320 * number) * detune, q=3.0
+    )
+    tick = highpass(noise(0.01, rng, 0.0002, 0.002), 5000)
+    ring = tone(
+        0.02,
+        (3900 + 280 * number) * detune,
+        3600,
+        "sine",
+        attack=0.0005,
+        tau=0.005,
+    )
+    body = tone(0.024, 760, 500, "triangle", attack=0.0005, tau=0.005)
+    return lowpass(
+        mix(
+            scale(click, 0.75),
+            scale(tick, 0.35),
+            scale(ring, 0.12),
+            scale(body, 0.18),
+        ),
+        14_000,
+    )
+
+
+def make_dialogue(style: str, rng: random.Random, variant: str) -> list[float]:
+    """Short dialogue text-box blip, played once per character."""
+    number = int(variant)
+    detune = rng.uniform(0.98, 1.02)
+
+    if style == "retro":
+        duration = 0.055 + 0.004 * number
+        base = (620 + 110 * number) * detune
+        voice = tone(
+            duration,
+            base * 1.06,
+            base * 0.94,
+            "square",
+            duty=0.25,
+            attack=0.001,
+            tau=0.02,
+        )
+        harmonic = tone(
+            duration,
+            base * 2.12,
+            base * 1.88,
+            "square",
+            duty=0.25,
+            attack=0.001,
+            tau=0.012,
+        )
+        return bitcrush(mix(voice, scale(harmonic, 0.2)), bits=7, hold=2)
+
+    if style == "modern":
+        duration = 0.065
+        base = (620 + 100 * number) * detune
+        voice = tone(
+            duration,
+            base,
+            base * 0.93,
+            "triangle",
+            attack=0.002,
+            tau=0.024,
+        )
+        harmonic = tone(
+            duration,
+            base * 2.01,
+            base * 1.9,
+            "sine",
+            attack=0.002,
+            tau=0.014,
+        )
+        return lowpass(softclip(mix(voice, scale(harmonic, 0.16)), 1.1), 7500)
+
+    if style == "soft":
+        duration = 0.07
+        base = (560 + 80 * number) * detune
+        voice = tone(
+            duration,
+            base,
+            base * 0.95,
+            "sine",
+            attack=0.004,
+            tau=0.03,
+        )
+        harmonic = tone(
+            duration,
+            base * 2,
+            base * 1.94,
+            "triangle",
+            attack=0.004,
+            tau=0.018,
+        )
+        return lowpass(mix(voice, scale(harmonic, 0.1)), 3800)
+
+    duration = 0.06
+    base = (640 + 105 * number) * detune
+    voice = tone(
+        duration,
+        base,
+        base * 0.93,
+        "sine",
+        attack=0.0015,
+        tau=0.022,
+    )
+    tick = bandpass(noise(0.025, rng, 0.0005, 0.007), base * 0.8, base * 2.4)
+    return lowpass(mix(scale(voice, 0.7), scale(tick, 0.35)), 8000)
+
+
 def make_victory(style: str, rng: random.Random) -> list[float]:
     if style == "retro":
         lead = sequence(
@@ -1709,6 +1882,10 @@ def build_sound(style: str, kind: str, variant: str, rng: random.Random) -> list
         return make_enemy_alert(style, rng)
     if kind == "splash":
         return make_splash(style, rng)
+    if kind == "type":
+        return make_type(style, rng, variant)
+    if kind == "dialogue":
+        return make_dialogue(style, rng, variant)
     raise ValueError(f"unknown sound kind: {kind}")
 
 

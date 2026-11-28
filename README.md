@@ -86,7 +86,7 @@ Verification checks every WAV file under `sounds/` for mono, 16-bit, 44.1 kHz au
 
 ## Sounds
 
-Each style includes 39 sounds:
+Each style includes 45 sounds:
 
 | Category | Description | Sounds |
 | --- | --- | --- |
@@ -107,6 +107,8 @@ Each style includes 39 sounds:
 | _Hurt_ | Player damage | `hurt_01`, `hurt_02` |
 | _Death_ | Death / game-over stinger | `death` |
 | _UI_ | Menus, buttons, and alerts | `ui_click`, `ui_hover`, `ui_confirm`, `ui_back`, `ui_error`, `ui_open`, `ui_close`, `ui_notification` |
+| _Typing_ | Keyboard key presses | `type_01`, `type_02`, `type_03` |
+| _Dialogue_ | Text box character blips | `dialogue_01`, `dialogue_02`, `dialogue_03` |
 | _Victory_ | Win / level complete | `victory` |
 | _Defeat_ | Loss / round over | `defeat` |
 | _Level Up_ | Character or skill progression | `level_up` |
